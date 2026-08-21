@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/product.dart';
 
@@ -21,17 +22,23 @@ class ApiService {
 
   Future<bool> storeProduct(
     Product product,
+    File? image,
   ) async {
-    final response = await http.post(
-      Uri.parse("${baseUrl}products"),
-      body: {
-        "nama": product.nama,
-        "harga": product.harga.toString(),
-        "stok": product.stok.toString(),
-        "deskripsi": product.deskripsi,
-      },
+    var request=http.MultipartRequest("POST", Uri.parse("${baseUrl}products"),
     );
-    return response.statusCode == 201;
+    request.fields["nama"]=product.nama;
+    request.fields["harga"]=product.harga.toString();
+    request.fields["stok"]=product.stok.toString();
+    request.fields["deskripsi"]=product.deskripsi;
+    if(image!=null){
+      request.files.add(await http.MultipartFile.fromPath(
+        "gambar",
+        image.path,
+      ),
+      );
+    }
+    var response=await request.send();
+    return response.statusCode==201;
   }
 
   Future<bool> updateProduct(Product product) async {

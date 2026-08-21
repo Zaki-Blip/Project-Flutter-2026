@@ -54,7 +54,7 @@ class _AddPageState extends State<AddPage> {
       deskripsi: deskripsiController.text,
     );
 
-    final bool berhasil = await api.storeProduct(product);
+    bool berhasil = await api.storeProduct(product,image);
 
     if (!mounted) return;
 

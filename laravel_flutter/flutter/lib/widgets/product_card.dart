@@ -6,12 +6,14 @@ class ProductCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onDetail;
-  const ProductCard(
-      {super.key,
-      required this.product,
-      required this.onEdit,
-      required this.onDelete,
-      required this.onDetail});
+
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onDetail,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,34 @@ class ProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: product.gambar == null || product.gambar!.isEmpty
+                      ? Image.asset(
+                          "asset/image.jpg",
+                          height: 120,
+                          width: 120,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.network(
+                        "http://127.0.0.1:8000/storage/products/${product.gambar}",
+                        height: 120,
+                        width: 120,
+                        fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              "asset/image.jpg",
+                              height: 120,
+                              width: 120,
+                              fit: BoxFit.cover,
+                            );
+                          },
+                        ),
+                ),
+              ),
+              const SizedBox(height: 10),
+
               Text(
                 product.nama,
                 style: const TextStyle(
@@ -32,22 +62,30 @@ class ProductCard extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 10),
+
               Text(
                 "Harga : Rp${product.harga}",
                 style: const TextStyle(fontSize: 18),
               ),
+
               const SizedBox(height: 10),
+
               Text(
                 "Stok : ${product.stok}",
                 style: const TextStyle(fontSize: 18),
               ),
+
               const SizedBox(height: 10),
+
               Text(
                 product.deskripsi,
                 style: const TextStyle(fontSize: 18),
               ),
+
               const SizedBox(height: 15),
+
               Row(
                 children: [
                   Expanded(
@@ -57,7 +95,9 @@ class ProductCard extends StatelessWidget {
                       label: const Text("Edit"),
                     ),
                   ),
+
                   const SizedBox(width: 10),
+
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: onDelete,

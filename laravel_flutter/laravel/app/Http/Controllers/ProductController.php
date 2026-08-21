@@ -52,7 +52,7 @@ class ProductController extends Controller
             'harga'=>$request->harga,
             'stok'=>$request->stok,
             'deskripsi'=>$request->deskripsi,
-            'gambar'=> ''
+            'gambar'=> $gambar
         ]);
         return response()->json([
             'message'=>'Data Berhasil Ditambahkan',
@@ -88,13 +88,6 @@ class ProductController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $request->validate([
-        'nama' => 'required',
-        'harga' => 'required',
-        'stok' => 'required',
-        'deskripsi' => 'required',
-        
-    ]);
 
     $product = Product::find($id);
 
@@ -104,18 +97,11 @@ class ProductController extends Controller
         ], 404);
     }
 
-    $product->update([
-        'nama' => $request->nama,
-        'harga' => $request->harga,
-        'stok' => $request->stok,
-        'deskripsi' => $request->deskripsi,
-    ]);
-
-    return response()->json([
-        'message' => 'Data berhasil diupdate',
-        'data' => $product,
-    ]);
-        if($request->hasFile("gambar")){
+    $product->nama = $request->nama;
+    $product->harga = $request->harga;
+    $product->stok = $request->stok;
+    $product->deskripsi = $request->deskripsi;
+    if($request->hasFile("gambar")){
             $gambar=time().".".
             $request->gambar->extension();
             $request->gambar->storeAs(
@@ -126,7 +112,12 @@ class ProductController extends Controller
             $product->gambar=$gambar;
             
         }
-        $product->save();
+    $product->save();
+    return response()->json([
+        'message' => 'Data berhasil diupdate',
+        'data' => $product,
+    ],200);
+    
     }
 
     /**
