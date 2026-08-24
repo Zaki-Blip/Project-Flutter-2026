@@ -42,15 +42,15 @@ class ProductCard extends StatelessWidget {
                         height: 120,
                         width: 120,
                         fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              "asset/image.jpg",
-                              height: 120,
-                              width: 120,
-                              fit: BoxFit.cover,
-                            );
-                          },
-                        ),
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            "asset/image.jpg",
+                            height: 120,
+                            width: 120,
+                            fit: BoxFit.cover,
+                          );
+                        },
+                      ),
                 ),
               ),
               const SizedBox(height: 10),

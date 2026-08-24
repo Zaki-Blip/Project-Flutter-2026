@@ -30,12 +30,29 @@ class DetailProduct extends StatelessWidget {
                   color: Colors.blueAccent,
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.shopping_bag,
-                    size: 120,
-                    color: Colors.red,
-                  ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: product.gambar == null || product.gambar!.isEmpty
+                      ? Image.asset(
+                          "asset/monitor.jpg",
+                          width: double.infinity,
+                          height: 220,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.network(
+                          "http://10.0.2.2:8000/storage/products/${product.gambar}",
+                          width: double.infinity,
+                          height: 220,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              "asset/monitor.jpg",
+                              width: double.infinity,
+                              height: 220,
+                              fit: BoxFit.cover,
+                            );
+                          },
+                        ),
                 ),
               ),
             ),
@@ -104,28 +121,33 @@ class DetailProduct extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                  icon: const Icon(Icons.edit),
-                  label: const Text("Edit Product"),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => EditPage(
-                          product: product,
-                        ),
+                icon: const Icon(Icons.edit),
+                label: const Text("Edit Product"),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+                onPressed: () async {
+                  final hasil = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditPage(
+                        product: product,
                       ),
-                    );
-                  }),
+                    ),
+                  );
+
+                  if (hasil == true) {
+                    Navigator.pop(context, true);
+                  }
+                },
+              ),
             ),
             const SizedBox(height: 15),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.arrow_back),
-                label: const Text("Edit Product"),
+                label: const Text("Kembali"),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
