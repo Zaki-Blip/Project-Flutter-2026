@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_crud/services/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'HomePage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -11,22 +13,46 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  final ApiService api = ApiService();
   bool isLoading = false;
 
-  void login() {
-    if (emailController.text == "admin@gmail.com" &&
-        passwordController.text == "12345678") {
-      Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const Homepage(),
-          ));
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text("email dan password salah"),
-      ));
-    }
+  Future<void> login() async {
+  setState(() {
+    isLoading = true;
+  });
+
+  String? token = await api.login(
+    emailController.text,
+    passwordController.text,
+  );
+
+  if (!mounted) return;
+
+  setState(() {
+    isLoading = false;
+  });
+
+  if (token != null) {
+    SharedPreferences pref =
+        await SharedPreferences.getInstance();
+
+    await pref.setString("token", token);
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const Homepage(),
+      ),
+    );
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Login Gagal"),
+      ),
+    );
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

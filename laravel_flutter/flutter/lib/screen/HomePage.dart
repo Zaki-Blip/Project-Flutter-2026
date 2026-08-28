@@ -3,6 +3,7 @@ import 'package:flutter_crud/models/product.dart';
 import 'package:flutter_crud/screen/add_page.dart';
 import 'package:flutter_crud/screen/detail_product.dart';
 import 'package:flutter_crud/screen/edit_page.dart';
+import 'package:flutter_crud/screen/login_page.dart';
 import 'package:flutter_crud/services/api_service.dart';
 import '../widgets/product_card.dart';
 
@@ -71,6 +72,19 @@ class _HomepageState extends State<Homepage> {
       appBar: AppBar(
         title: const Text("Data Produk XII RPL 1"),
         centerTitle: true,
+        backgroundColor: Color.fromARGB(255, 18, 128, 158),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: ()async{
+              await api.logout();
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>const LoginPage(),
+              ),
+              );
+            },
+            ),
+        ],
+        
       ),
       body: RefreshIndicator(
         onRefresh: () async {
