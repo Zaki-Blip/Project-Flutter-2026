@@ -12,7 +12,7 @@ class ProductCard extends StatelessWidget {
     required this.product,
     required this.onEdit,
     required this.onDelete,
-    required this.onDetail,
+    required this.onDetail, required Null Function() onTap,
   });
 
   @override

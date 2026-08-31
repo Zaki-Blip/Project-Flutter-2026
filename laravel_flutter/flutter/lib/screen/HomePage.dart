@@ -5,6 +5,7 @@ import 'package:flutter_crud/screen/detail_product.dart';
 import 'package:flutter_crud/screen/edit_page.dart';
 import 'package:flutter_crud/screen/login_page.dart';
 import 'package:flutter_crud/services/api_service.dart';
+import 'package:flutter_crud/widgets/dashboard_card.dart';
 import '../widgets/product_card.dart';
 
 class Homepage extends StatefulWidget {
@@ -16,11 +17,13 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   final ApiService api = ApiService();
-  TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   List<Product> allProduct = [];
   List<Product> hasilSearch = [];
+
   Future<List<Product>>? futureProduk;
+
   @override
   void initState() {
     super.initState();
@@ -28,19 +31,27 @@ class _HomepageState extends State<Homepage> {
   }
 
   void searchProduct(String keyword) {
-    hasilSearch = allProduct.where((produk) {
-      return produk.nama.toLowerCase().contains(keyword.toLowerCase());
-    }).toList();
-    setState(() {});
+    setState(() {
+      hasilSearch = allProduct.where((produk) {
+        return produk.nama.toLowerCase().contains(
+              keyword.toLowerCase(),
+            );
+      }).toList();
+    });
   }
 
   int totalStok() {
-    return allProduct.fold(0, (total, item) => total + item.stok);
+    return allProduct.fold(
+      0,
+      (total, item) => total + item.stok,
+    );
   }
 
   int totalHarga() {
     return allProduct.fold(
-        0, (total, item) => total + (item.harga * item.stok));
+      0,
+      (total, item) => total + (item.harga * item.stok),
+    );
   }
 
   void refreshData() {
@@ -50,9 +61,9 @@ class _HomepageState extends State<Homepage> {
   }
 
   Future<void> hapusProduk(Product product) async {
-    bool? konfirmasi = await showDialog(
+    final bool? konfirmasi = await showDialog<bool>(
       context: context,
-      builder: (_) {
+      builder: (context) {
         return AlertDialog(
           title: const Text("Konfirmasi"),
           content: Text(
@@ -76,26 +87,28 @@ class _HomepageState extends State<Homepage> {
       },
     );
 
-    if (konfirmasi == true) {
-      bool hasil = await api.deleteProduct(product.id!);
+    if (konfirmasi != true) return;
 
-      if (!mounted) return;
+    final bool hasil = await api.deleteProduct(product.id!);
 
-      if (hasil) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Data berhasil dihapus"),
-          ),
-        );
+    if (!mounted) return;
 
-        setState(() {});
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Data gagal dihapus"),
-          ),
-        );
-      }
+    if (hasil) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Data berhasil dihapus"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      refreshData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Data gagal dihapus"),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -111,12 +124,16 @@ class _HomepageState extends State<Homepage> {
       appBar: AppBar(
         title: const Text("Data Produk XII RPL 1"),
         centerTitle: true,
-        backgroundColor: Color.fromARGB(255, 18, 128, 158),
+        backgroundColor: const Color.fromARGB(255, 18, 128, 158),
+        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await api.logout();
+
+              if (!mounted) return;
+
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
@@ -127,12 +144,19 @@ class _HomepageState extends State<Homepage> {
           ),
         ],
       ),
+
       body: RefreshIndicator(
         onRefresh: () async {
-          setState(() {});
+          refreshData();
+
+          try {
+            await futureProduk;
+          } catch (_) {}
         },
+
         child: FutureBuilder<List<Product>>(
           future: futureProduk,
+
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
@@ -144,55 +168,242 @@ class _HomepageState extends State<Homepage> {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  SizedBox(height: MediaQuery.of(context)
-                    .size
-                    .height*
-                    0.25,
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.25,
+                  ),
+                  Center(
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 80,
+                          color: Colors.red,
+                        ),
+                        const SizedBox(height: 15),
+                        const Text(
+                          "Terjadi kesalahan",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                          ),
+                          child: Text(
+                            snapshot.error.toString(),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: refreshData,
+                          child: const Text("Coba Lagi"),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               );
             }
 
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return const Center(
-                child: Text("Data kosong"),
+              allProduct = [];
+              hasilSearch = [];
+
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.25,
+                  ),
+                  const Center(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 80,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 15),
+                        Text(
+                          "Belum ada produk",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               );
             }
 
-            return ListView.builder(
-              itemCount: snapshot.data!.length,
-              itemBuilder: (context, index) {
-                return ProductCard(
-                  product: snapshot.data![index],
-                  onEdit: () async {
-                    final hasil = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            EditPage(product: snapshot.data![index]),
-                      ),
-                    );
+            allProduct = snapshot.data!;
 
-                    if (hasil == true) {
-                      setState(() {});
-                    }
-                  },
-                  onDelete: () async {
-                    await hapusProduk(snapshot.data![index]);
-                  },
-                  onDetail: () async {
-                    await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                DetailProduct(product: snapshot.data![index])));
-                  },
-                );
-              },
+            if (searchController.text.isEmpty) {
+              hasilSearch = allProduct;
+            }
+
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(15),
+              children: [
+                // HEADER
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Hallo Admin 👋",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      "Selamat datang di aplikasi.",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                // DASHBOARD
+                Row(
+                  children: [
+                    Expanded(
+                      child: DashboardCard(
+                        title: "Produk",
+                        value: "${allProduct.length}",
+                        icon: Icons.shopping_bag,
+                        color: Colors.indigo,
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: DashboardCard(
+                        title: "Stok",
+                        value: "${totalStok()}",
+                        icon: Icons.inventory,
+                        color: const Color.fromARGB(
+                          255,
+                          63,
+                          181,
+                          73,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: DashboardCard(
+                        title: "Total Harga",
+                        value: "${totalHarga()}",
+                        icon: Icons.payment,
+                        color: const Color.fromARGB(
+                          255,
+                          202,
+                          241,
+                          27,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 15),
+
+                // SEARCH
+                TextField(
+                  controller: searchController,
+                  onChanged: searchProduct,
+                  decoration: InputDecoration(
+                    hintText: "Cari Produk",
+                    prefixIcon: const Icon(Icons.search),
+
+                    suffixIcon: searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              searchController.clear();
+                              searchProduct("");
+                            },
+                          )
+                        : null,
+
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                // HASIL SEARCH
+                if (hasilSearch.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(30),
+                      child: Text(
+                        "Produk tidak ditemukan",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  ...hasilSearch.map(
+                    (product) {
+                      return ProductCard(
+                        product: product,
+                        onDelete: () => hapusProduk(product),
+                        onEdit: () async {
+                          final hasil = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EditPage(
+                                product: product,
+                              ),
+                            ),
+                          );
+
+                          if (hasil == true && mounted) {
+                            refreshData();
+                          }
+                        },
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => DetailProduct(
+                                product: product,
+                              ),
+                            ),
+                          );
+                        }, onDetail: () {  },
+                      );
+                    },
+                  ),
+              ],
             );
           },
         ),
       ),
+
+      // TAMBAH PRODUK
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           final hasil = await Navigator.push(
@@ -202,8 +413,8 @@ class _HomepageState extends State<Homepage> {
             ),
           );
 
-          if (hasil == true) {
-            setState(() {});
+          if (hasil == true && mounted) {
+            refreshData();
           }
         },
         child: const Icon(Icons.add),
