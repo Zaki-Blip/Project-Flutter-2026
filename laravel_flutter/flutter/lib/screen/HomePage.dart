@@ -16,6 +16,39 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   final ApiService api = ApiService();
+  TextEditingController searchController = TextEditingController();
+
+  List<Product> allProduct = [];
+  List<Product> hasilSearch = [];
+  Future<List<Product>>? futureProduk;
+  @override
+  void initState() {
+    super.initState();
+    futureProduk = api.getProducts();
+  }
+
+  void searchProduct(String keyword) {
+    hasilSearch = allProduct.where((produk) {
+      return produk.nama.toLowerCase().contains(keyword.toLowerCase());
+    }).toList();
+    setState(() {});
+  }
+
+  int totalStok() {
+    return allProduct.fold(0, (total, item) => total + item.stok);
+  }
+
+  int totalHarga() {
+    return allProduct.fold(
+        0, (total, item) => total + (item.harga * item.stok));
+  }
+
+  void refreshData() {
+    setState(() {
+      futureProduk = api.getProducts();
+    });
+  }
+
   Future<void> hapusProduk(Product product) async {
     bool? konfirmasi = await showDialog(
       context: context,
@@ -65,6 +98,11 @@ class _HomepageState extends State<Homepage> {
       }
     }
   }
+  @override
+  void dispose(){
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,22 +114,24 @@ class _HomepageState extends State<Homepage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: ()async{
+            onPressed: () async {
               await api.logout();
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>const LoginPage(),
-              ),
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LoginPage(),
+                ),
               );
             },
-            ),
+          ),
         ],
-        
       ),
       body: RefreshIndicator(
         onRefresh: () async {
           setState(() {});
         },
         child: FutureBuilder<List<Product>>(
-          future: api.getProducts(),
+          future: futureProduk,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
@@ -133,10 +173,11 @@ class _HomepageState extends State<Homepage> {
                     await hapusProduk(snapshot.data![index]);
                   },
                   onDetail: () async {
-                    await Navigator.push(context,
-                     MaterialPageRoute(builder: (_) =>
-                      DetailProduct(product: snapshot.data![index])
-                     ));
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                DetailProduct(product: snapshot.data![index])));
                   },
                 );
               },
