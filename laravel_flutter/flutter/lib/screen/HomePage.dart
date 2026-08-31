@@ -98,8 +98,9 @@ class _HomepageState extends State<Homepage> {
       }
     }
   }
+
   @override
-  void dispose(){
+  void dispose() {
     searchController.dispose();
     super.dispose();
   }
@@ -140,8 +141,15 @@ class _HomepageState extends State<Homepage> {
             }
 
             if (snapshot.hasError) {
-              return Center(
-                child: Text(snapshot.error.toString()),
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(height: MediaQuery.of(context)
+                    .size
+                    .height*
+                    0.25,
+                  ),
+                ],
               );
             }
 
