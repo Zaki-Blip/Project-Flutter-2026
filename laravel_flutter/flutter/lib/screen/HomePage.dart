@@ -1,3 +1,5 @@
+import 'dart:core';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_crud/models/product.dart';
 import 'package:flutter_crud/screen/add_page.dart';
@@ -349,54 +351,56 @@ class _HomepageState extends State<Homepage> {
                 ),
 
                 const SizedBox(height: 15),
-
-                // HASIL SEARCH
-                if (hasilSearch.isEmpty)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(30),
-                      child: Text(
-                        "Produk tidak ditemukan",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  )
+                const Text("Daftar Produk",
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+                ),
+                
+                const SizedBox(height: 10,
+                ),
+                if(hasilSearch.isEmpty)
+                const Padding(padding: EdgeInsets.all(30),
+                child: Center(
+                  child: Text("Produk Tidak Ditemukan",
+                  style: TextStyle(
+                    fontSize: 16
+                  ),
+                  ),
+                  
+                ),
+                )
                 else
-                  ...hasilSearch.map(
-                    (product) {
-                      return ProductCard(
-                        product: product,
-                        onDelete: () => hapusProduk(product),
-                        onEdit: () async {
-                          final hasil = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => EditPage(
-                                product: product,
-                              ),
-                            ),
-                          );
-
-                          if (hasil == true && mounted) {
-                            refreshData();
-                          }
-                        },
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => DetailProduct(
-                                product: product,
-                              ),
-                            ),
-                          );
-                        }, onDetail: () {  },
+                ...hasilSearch.map(
+                  (product){
+                    return ProductCard(
+                    product: product,
+                    onEdit: ()async{
+                      final hasil=await Navigator.push(context,
+                      MaterialPageRoute(builder: (_)=>EditPage(product: product),
+                      ),
+                      );
+                      if(hasil==true){
+                        refreshData();
+                      }
+                    }, 
+                    onDelete: (){
+                      hapusProduk(product,
                       );
                     },
-                  ),
+                    onDetail: ()async{
+                      await Navigator.push(context, MaterialPageRoute(
+                        builder: (_)=>DetailProduct(
+                          product: product,),
+                          ),
+                          );
+                          refreshData();
+                    }, onTap: () {  }, 
+                    
+                    );
+                  }
+                )
               ],
             );
           },
