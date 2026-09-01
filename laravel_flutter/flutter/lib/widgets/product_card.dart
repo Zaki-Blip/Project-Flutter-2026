@@ -39,14 +39,14 @@ class ProductCard extends StatelessWidget {
                         )
                       : Image.network(
                         "http://127.0.0.1:8000/storage/products/${product.gambar}",
-                        height: 120,
-                        width: 120,
+                        height: 200,
+                        width: 200,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Image.asset(
                             "asset/image.jpg",
-                            height: 120,
-                            width: 120,
+                            height: 200,
+                            width: 200,
                             fit: BoxFit.cover,
                           );
                         },
