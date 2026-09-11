@@ -102,45 +102,49 @@ class _HomepageState extends State<Homepage> {
       );
     }
 
-    if (sorting == "Ascending") {
+    // SORTING
+  switch (sorting) {
+    case "Nama A-Z":
       data.sort(
         (a, b) => a.nama
             .toLowerCase()
             .compareTo(b.nama.toLowerCase()),
       );
-    }
+      break;
 
-    if (sorting == "Descending") {
+    case "Nama Z-A":
       data.sort(
         (a, b) => b.nama
             .toLowerCase()
             .compareTo(a.nama.toLowerCase()),
       );
-    }
+      break;
 
-    if (sorting == "Harga Tertinggi") {
+    case "Harga Tertinggi":
       data.sort(
         (a, b) => b.harga.compareTo(a.harga),
       );
-    }
+      break;
 
-    if (sorting == "Harga Terendah") {
+    case "Harga Terendah":
       data.sort(
         (a, b) => a.harga.compareTo(b.harga),
       );
-    }
+      break;
 
-    if (sorting == "Stok Terbanyak") {
+    case "Stok Terbanyak":
       data.sort(
         (a, b) => b.stok.compareTo(a.stok),
       );
-    }
+      break;
 
-    if (sorting == "Stok Tersedikit") {
+    case "Stok Tersedikit":
       data.sort(
         (a, b) => a.stok.compareTo(b.stok),
       );
-    }
+      break;
+  }
+
 
     if (!mounted) return;
 
@@ -429,33 +433,34 @@ class _HomepageState extends State<Homepage> {
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: filterHarga,
-                    decoration: const InputDecoration(
-                      labelText: "Filter Harga",
-                      border: OutlineInputBorder(),
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: "Semua",
-                        child: Text("Semua"),
-                      ),
-                      DropdownMenuItem(
-                        value: "< Rp10000000",
-                        child: Text("< 10 Juta"),
-                      ),
-                      DropdownMenuItem(
-                        value: "Rp10000000-Rp30000000",
-                        child: Text("10 - 30 Juta"),
-                      ),
-                      DropdownMenuItem(
-                        value: "> Rp30000000",
-                        child: Text("> 30 Juta"),
-                      ),
-                    ],
-                    onChanged: pilihFilterHarga,
+                child: DropdownButtonFormField<String>(
+                  value: filterHarga,
+                  decoration: const InputDecoration(
+                    labelText: "Filter Harga",
+                    border: OutlineInputBorder(),
                   ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: "Semua",
+                      child: Text("Semua"),
+                    ),
+                    DropdownMenuItem(
+                      value: "< Rp10000000",
+                      child: Text("< 10 Juta"),
+                    ),
+                    DropdownMenuItem(
+                      value: "Rp10000000-Rp30000000",
+                      child: Text("10 - 30 Juta"),
+                    ),
+                    DropdownMenuItem(
+                      value: "> Rp30000000",
+                      child: Text("> 30 Juta"),
+                    ),
+                  ],
+                  onChanged: pilihFilterHarga,
                 ),
+              ),
+
 
                 const SizedBox(width: 10),
 
@@ -468,12 +473,12 @@ class _HomepageState extends State<Homepage> {
                     ),
                     items: const [
                       DropdownMenuItem(
-                        value: "Ascending",
-                        child: Text("Nama A-Z"),
+                        value: "Nama A-Z",
+                        child: Text("Ascending"),
                       ),
                       DropdownMenuItem(
-                        value: "Descending",
-                        child: Text("Nama Z-A"),
+                        value: "Nama Z-A",
+                        child: Text("Descending"),
                       ),
                       DropdownMenuItem(
                         value: "Harga Tertinggi",
